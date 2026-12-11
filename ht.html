@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Digital Multimedia Forensics</title>
+<style>
+body {
+    font-family: Arial;
+    background: #eaf2f8;
+    text-align: center;
+    padding: 30px;
+}
+.container {
+    background: white;
+    padding: 25px;
+    width: 500px;
+    margin: auto;
+    border-radius: 12px;
+}
+button {
+    background: blue;
+    color: white;
+    padding: 12px;
+    border: none;
+    cursor: pointer;
+}
+#output {
+    margin-top: 20px;
+    text-align: left;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>Digital Multimedia Forensics</h2>
+<p>Upload an Image for Analysis</p>
+
+<input type="file" id="image" accept="image/*">
+<br><br>
+<button onclick="analyze()">Analyze Image</button>
+
+<div id="output"></div>
+</div>
+
+<script>
+function analyze() {
+    let file = document.getElementById("image").files[0];
+
+    if (!file) {
+        alert("Please select an image!");
+        return;
+    }
+
+    let img = new Image();
+    let url = URL.createObjectURL(file);
+
+    img.onload = async function() {
+        let hash = await crypto.subtle.digest(
+            "SHA-256", await file.arrayBuffer()
+        );
+
+        let hashValue = Array.from(new Uint8Array(hash))
+            .map(b => b.toString(16).padStart(2, "0"))
+            .join("");
+
+        document.getElementById("output").innerHTML =
+        "<h3>Analysis Report</h3>" +
+        "File Name: " + file.name + "<br>" +
+        "File Type: " + file.type + "<br>" +
+        "File Size: " + file.size + " bytes<br>" +
+        "Image Width: " + img.width + " px<br>" +
+        "Image Height: " + img.height + " px<br>" +
+        "SHA-256: " + hashValue +
+        "<h3>Analysis Completed!</h3>";
+
+        URL.revokeObjectURL(url);
+    };
+
+    img.src = url;
+}
+</script>
+
+</body>
+</html>
